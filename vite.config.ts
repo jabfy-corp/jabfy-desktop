@@ -1,31 +1,24 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import electron from 'vite-plugin-electron'
 import path from 'path'
 
 export default defineConfig({
-  plugins: [
-    react(),
-    electron([
-      {
-        entry: 'electron/main.ts',
-        vite: {
-          build: {
-            outDir: 'dist-electron',
-            rollupOptions: {
-              external: ['electron']
-            }
-          }
-        }
-      }
-    ])
-  ],
+  plugins: [react()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src')
     }
   },
+  // Tauri expects a fixed port in dev and a strictPort failure if busy
+  clearScreen: false,
   server: {
-    port: 5173
+    port: 5173,
+    strictPort: true
+  },
+  build: {
+    // Tauri uses Chromium on Windows and WebKit on macOS/Linux
+    target: 'es2021',
+    minify: 'esbuild',
+    sourcemap: false
   }
 })
