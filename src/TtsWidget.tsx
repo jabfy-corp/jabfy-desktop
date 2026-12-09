@@ -9,36 +9,6 @@ const BASE_RADIUS = 52
 const WAVE_REACH = 30 // max radial displacement at full amplitude
 const POINTS = 72
 
-interface SimState {
-  speaking: boolean
-  timeLeft: number
-  amplitude: number
-  syllablePhase: number
-  time: number
-}
-
-function tickSimulation(state: SimState): void {
-  state.time += TICK_MS / 1000
-  state.timeLeft -= TICK_MS
-  if (state.timeLeft <= 0) {
-    state.speaking = !state.speaking
-    state.timeLeft = state.speaking ? 900 + Math.random() * 1800 : 350 + Math.random() * 1100
-  }
-
-  let target = 0
-  if (state.speaking) {
-    state.syllablePhase += (TICK_MS / 1000) * Math.PI * 2 * (3.6 + Math.random() * 1.2)
-    const syllable = Math.max(0, Math.sin(state.syllablePhase))
-    const wordGap = Math.random() < 0.04 ? 0 : 1
-    target = (0.35 + 0.65 * syllable) * wordGap * (0.55 + Math.random() * 0.45)
-  } else {
-    state.syllablePhase = 0
-  }
-
-  const rate = target > state.amplitude ? 0.45 : 0.18
-  state.amplitude += (target - state.amplitude) * rate
-}
-
 interface RingSpec {
   className: string
   ampScale: number
@@ -73,22 +43,17 @@ function ringPath(spec: RingSpec, amplitude: number, time: number): string {
   return `${path}Z`
 }
 
-export function TtsWidget() {
-  const [paths, setPaths] = useState<string[]>(() => RINGS.map(() => ''))
-  const [speaking, setSpeaking] = useState(false)
-
+export function TtsWidget({ speaking }: { speaking: boolean }) {
+  const [time, setTime] = useState(0)
   useEffect(() => {
-    const state: SimState = { speaking: false, timeLeft: 600, amplitude: 0, syllablePhase: 0, time: 0 }
-    const interval = window.setInterval(() => {
-      tickSimulation(state)
-      setPaths(RINGS.map((spec) => ringPath(spec, state.amplitude, state.time)))
-      setSpeaking(state.amplitude > 0.06)
-    }, TICK_MS)
+    if (!speaking) return
+    const interval = window.setInterval(() => setTime(t => t + TICK_MS / 1000), TICK_MS)
     return () => window.clearInterval(interval)
-  }, [])
+  }, [speaking])
+  const paths = RINGS.map(spec => ringPath(spec, speaking ? 0.7 : 0, time))
 
   return (
-    <div className="tts-widget" title="TTS output (simulated)">
+    <div className="tts-widget" title="Lecture de la réponse vocale">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label="TTS output visualizer">
         <defs>
           <radialGradient id="tts-core-gradient" cx="50%" cy="42%" r="65%">
@@ -106,7 +71,7 @@ export function TtsWidget() {
           <path key={index} className={RINGS[index].className} d={d} />
         ))}
         <text className="tts-footer-text" x="16" y="252">
-          simulated output
+          Kokoro · Jabfy TTS
         </text>
       </svg>
     </div>

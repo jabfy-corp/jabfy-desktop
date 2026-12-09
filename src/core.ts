@@ -22,6 +22,8 @@ export interface Run {
   model: string
   request: unknown
   status: 'queued' | 'planning' | 'completed' | 'failed' | 'rejected' | 'no_action' | string
+  audio_url?: string
+  reply?: string | null
   explanation: string | null
   error: string | null
   steps: RunStep[]
@@ -111,4 +113,15 @@ export function sendPrompt(model: string, prompt: string): Promise<{ prompt_id: 
 
 export function fetchRun(promptId: string): Promise<Run> {
   return request<Run>(`/prompts/${promptId}`)
+}
+
+
+export async function fetchTtsHealth(): Promise<boolean> {
+  return (await request<{ available: boolean }>('/tts/health')).available
+}
+
+export async function fetchReplyAudio(id: string, signal: AbortSignal): Promise<Blob> {
+  const response = await fetch(`${CORE_BASE_URL}/prompts/${encodeURIComponent(id)}/audio`, { signal })
+  if (!response.ok) throw new Error('Synthèse vocale indisponible.')
+  return response.blob()
 }

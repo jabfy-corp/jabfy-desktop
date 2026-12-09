@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchRun, sendPrompt, TERMINAL_STATUSES, type Run } from './core'
+import { ReplyAudio } from './ReplyAudio'
 import { probeStt } from './services'
 
 const STEP_ICONS: Record<string, string> = {
@@ -12,11 +13,12 @@ const STEP_ICONS: Record<string, string> = {
 }
 
 interface AssistantWidgetProps {
+  onSpeakingChange: (speaking: boolean) => void
   coreOnline: boolean
   model: string
 }
 
-export function AssistantWidget({ coreOnline, model }: AssistantWidgetProps) {
+export function AssistantWidget({ coreOnline, model, onSpeakingChange }: AssistantWidgetProps) {
   const [prompt, setPrompt] = useState('')
   const [run, setRun] = useState<Run | null>(null)
   const [sendError, setSendError] = useState<string | null>(null)
@@ -67,8 +69,8 @@ export function AssistantWidget({ coreOnline, model }: AssistantWidgetProps) {
           /* run may not be registered yet */
         }
       }
-      await poll()
       pollRef.current = window.setInterval(poll, 1000)
+      await poll()
     } catch (error) {
       setSendError(error instanceof Error ? error.message : 'Failed to reach core')
     }
@@ -91,8 +93,10 @@ export function AssistantWidget({ coreOnline, model }: AssistantWidgetProps) {
           <div className="run">
             <div className="run-status">
               <span className={`badge status-${run.status}`}>{run.status}</span>
-              {run.explanation && <span className="explanation">{run.explanation}</span>}
+              {!run.reply && run.explanation && <span className="explanation">{run.explanation}</span>}
             </div>
+            {run.reply && <p role="status">{run.reply}</p>}
+            {run.audio_url && <ReplyAudio onSpeakingChange={onSpeakingChange} key={run.id} id={run.id} />}
             {run.error && <p className="error">{run.error}</p>}
             {run.steps.length > 0 && (
               <ul className="steps">

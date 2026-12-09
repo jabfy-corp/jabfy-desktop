@@ -1,4 +1,8 @@
+import { useState } from 'react'
+
 interface SettingsPanelProps {
+  simulationPort: number
+  onSimulationPortChange: (port: number) => void
   coreOnline: boolean
   models: string[]
   modelsAvailable: boolean
@@ -7,17 +11,20 @@ interface SettingsPanelProps {
 }
 
 export function SettingsPanel({
+  simulationPort,
+  onSimulationPortChange,
   coreOnline,
   models,
   modelsAvailable,
   model,
   onModelChange
 }: SettingsPanelProps) {
+  const [port, setPort] = useState(String(simulationPort))
   return (
     <div className="panel">
       <div className="panel-header">
         <h1>Configuration</h1>
-        <p>Core and model settings.</p>
+
       </div>
 
       <div className="field">
@@ -43,6 +50,17 @@ export function SettingsPanel({
           ))}
         </select>
       </div>
+      <form className="field" onSubmit={(event) => {
+        event.preventDefault()
+        onSimulationPortChange(Number(port))
+      }}>
+        <label className="field-label" htmlFor="simulation-port">Port local du simulateur</label>
+        <input id="simulation-port" className="model-select" type="number" min="1" max="65535"
+          required value={port} onChange={(event) => setPort(event.target.value)} />
+        <button className="simulation-button" disabled={Number(port) === simulationPort}>
+          Appliquer
+        </button>
+      </form>
     </div>
   )
 }

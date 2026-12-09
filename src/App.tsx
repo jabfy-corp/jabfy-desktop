@@ -7,6 +7,7 @@ import { RamWidget } from './RamWidget'
 import { TtsWidget } from './TtsWidget'
 import { TokenUsageWidget } from './TokenUsageWidget'
 import { AssistantWidget } from './AssistantWidget'
+import { SimulationPanel, readSimulationPort, saveSimulationPort } from './SimulationPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { DevicesWidget } from './DevicesWidget'
 import { ServicesWidget } from './ServiceWidget'
@@ -15,7 +16,7 @@ import { WidgetGrid } from './WidgetGrid'
 import { JabfyLogo } from './JabfyLogo'
 
 type Theme = 'light' | 'dark'
-type Tab = 'home' | 'devices' | 'calls' | 'email' | 'rules' | 'config'
+type Tab = 'home' | 'simulation' | 'devices' | 'calls' | 'email' | 'rules' | 'config'
 
 const THEME_STORAGE_KEY = 'jabfy-theme'
 
@@ -42,6 +43,9 @@ function useMediaQuery(query: string): boolean {
 function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [tab, setTab] = useState<Tab>('home')
+  const [simulationOpened, setSimulationOpened] = useState(false)
+  const [simulationPort, setSimulationPort] = useState(readSimulationPort)
+  const [speaking, setSpeaking] = useState(false)
   const [coreOnline, setCoreOnline] = useState(false)
   const [models, setModels] = useState<string[]>([])
   const [modelsAvailable, setModelsAvailable] = useState(false)
@@ -151,6 +155,22 @@ function App() {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={`nav-item ${tab === 'simulation' ? 'active' : ''}`}
+              aria-current={tab === 'simulation' ? 'page' : undefined}
+              aria-label="Maison 3D"
+              title="Maison 3D"
+              onClick={() => {
+                setSimulationOpened(true)
+                setTab('simulation')
+              }}
+            >
+              <svg className="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+                <path d="m12 2 9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10" />
               </svg>
             </button>
             <button
@@ -289,6 +309,11 @@ function App() {
         </aside>
 
         <main className="main">
+          {simulationOpened && (
+            <section className="simulation-pane" aria-label="Maison 3D" hidden={tab !== 'simulation'}>
+              <SimulationPanel key={simulationPort} port={simulationPort} theme={theme} />
+            </section>
+          )}
           {tab === 'home' ? (
             <WidgetGrid
               columns={wideLayout ? 8 : 5}
@@ -299,7 +324,7 @@ function App() {
                   row: 1,
                   columns: 3,
                   rows: 2,
-                  content: <AssistantWidget coreOnline={coreOnline} model={model} />
+                  content: <AssistantWidget onSpeakingChange={setSpeaking} coreOnline={coreOnline} model={model} />
                 },
                 {
                   id: 'heatmap',
@@ -347,7 +372,7 @@ function App() {
                   row: 3,
                   columns: 2,
                   rows: 2,
-                  content: <TtsWidget />
+                  content: <TtsWidget speaking={speaking} />
                 }
               ]}
             />
@@ -362,15 +387,20 @@ function App() {
               </span>
               <span className="empty-tab-subtitle">coming soon</span>
             </div>
-          ) : (
+          ) : tab === 'config' ? (
             <SettingsPanel
+              simulationPort={simulationPort}
+              onSimulationPortChange={(port) => {
+                saveSimulationPort(port)
+                setSimulationPort(port)
+              }}
               coreOnline={coreOnline}
               models={models}
               modelsAvailable={modelsAvailable}
               model={model}
               onModelChange={setModel}
             />
-          )}
+          ) : null}
         </main>
       </div>
     </div>
