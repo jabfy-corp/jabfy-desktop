@@ -21,14 +21,14 @@ Widgets actuels :
 |---|---|---|
 | Prompt | 3×2 | `POST /prompt` puis suivi du run par `GET /prompts/{id}` chaque seconde |
 | Appels / jour | 2×2 | `GET /metrics/token-usage`, appels regroupés par jour du mois courant |
-| Services | 1×2 | sondes déclarées dans `services.ts` (guard = santé de core, bus = `mqtt_connected` de `/state`, TTS/STT = hors ligne en attendant les services) |
+| Services | 1×2 | sondes déclarées dans `services.ts` (guard = santé de core, bus = `mqtt_connected` de `/state`, TTS = disponibilité via Core, STT = hors ligne) |
 | CPU / RAM | 1×1 chacun | commandes Tauri `cpu_load` / `ram_load` (`sysinfo`) |
 | Tokens / heure | 2×1 | `GET /metrics/token-usage`, regroupé par heure |
-| TTS | 2×2 | aucune : visualiseur **simulé** en attendant le service TTS |
+| TTS | 2×2 | événements de lecture audio de la réponse |
 
 ## Onglets
 
-Accueil (grille), appareils (inventaire complet de la maison simulée, lu dans `/simulation/home`), puis trois espaces réservés vides : appels téléphoniques, emails, règles d'automatisation. Les réglages (choix du modèle) et le basculeur de thème sont en bas de la barre latérale.
+Accueil (grille), appareils (inventaire complet de la maison simulée, lu dans `/simulation/home`), Maison 3D (simulateur embarqué, caméra conservée au changement d’onglet), puis trois espaces réservés vides : appels téléphoniques, emails, règles d'automatisation. Les réglages (choix du modèle) et le basculeur de thème sont en bas de la barre latérale.
 
 ## Thème
 
@@ -40,4 +40,4 @@ Clair et sombre sont pilotés par des variables CSS (`data-theme` sur la racine)
 
 ## Visualiseur TTS
 
-Le « globe vocal » est entièrement simulé : une machine à états alterne des rafales de parole (modulées par des syllabes à ~4 Hz et des trous entre les mots) et des silences, avec attaque rapide et relâchement lent. Trois anneaux de forme d'onde tournent à des vitesses différentes autour du centre, déformés radialement par l'amplitude. Quand le service TTS existera, seule la source d'amplitude changera.
+Le globe s’anime pendant la lecture de la réponse WAV et revient au repos quand la lecture se termine. La disponibilité du serveur vocal est indiquée séparément dans le widget Services.

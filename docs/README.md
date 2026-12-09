@@ -31,9 +31,9 @@ flowchart LR
 
 L'application est un tableau de bord à widgets : prompt vers core, appareils de la maison simulée, consommation de tokens, CPU/RAM, statut des services (TTS, STT, guard, bus) et visualiseur TTS.
 
-- La fenêtre est transparente avec flou acrylique Windows 11, sans décorations natives : elle ne fonctionne correctement que sur Windows 11 pour l'instant.
-- Le widget TTS est un **test visuel** : la synthèse vocale n'est pas branchée, l'animation est simulée.
-- Les entrées TTS et STT du panneau de services affichent toujours « hors ligne » : ces services n'existent pas encore.
+- La fenêtre est transparente avec flou acrylique Windows 11, sans décorations natives : le rendu de ces effets dépend du système.
+- L’onglet **Maison 3D** affiche le simulateur local avec le thème du Desktop. Dans Configuration, régler son port si Deploy utilise une autre valeur que 8080.
+- L’assistant affiche la réponse de Core et peut la lire à voix haute. Le voyant TTS interroge Core et le visualiseur suit la lecture. La sonde STT reste à intégrer.
 - L'onglet appareils lit l'inventaire de jabfy-simulation via core ; rien n'est affiché si le simulateur ne tourne pas.
 - Les onglets appels téléphoniques, emails et règles d'automatisation sont des espaces réservés vides.
 - Aucun test automatisé pour l'instant : la vérification repose sur le typage TypeScript (`tsc`) et la compilation Rust.
