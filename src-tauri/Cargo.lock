@@ -1480,6 +1480,7 @@ name = "jabfy-desktop"
 version = "0.1.0"
 dependencies = [
  "raw-window-handle",
+ "reqwest",
  "serde",
  "serde_json",
  "sysinfo",

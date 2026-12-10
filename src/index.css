@@ -1130,3 +1130,41 @@ body {
   width: 17px;
   height: 17px;
 }
+
+.simulation-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel-bg);
+}
+
+.simulation-pane iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.simulation-status {
+  height: 100%;
+  padding: 18px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.simulation-button {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  background: var(--control-bg);
+  cursor: pointer;
+}
+
+.simulation-button:disabled { opacity: 0.5; cursor: default; }

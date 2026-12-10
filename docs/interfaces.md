@@ -10,6 +10,8 @@
 | `GET /models` | liste des modèles pour le sélecteur des réglages |
 | `POST /prompt` | envoi d'une demande utilisateur, retourne `{ prompt_id }` |
 | `GET /prompts/{prompt_id}` | suivi du run (statut, étapes, explication), sondé chaque seconde jusqu'à un statut terminal |
+| `GET /tts/health` | disponibilité du TTS via Core |
+| `GET /prompts/{prompt_id}/audio` | lecture WAV de la réponse finale |
 | `GET /state` | `mqtt_connected` pour le voyant du service bus |
 | `GET /metrics/token-usage` | échantillons de tokens (timestamp, tokens par appel) pour les widgets « appels / jour » et « tokens / heure » |
 | `GET /simulation/home` | inventaire des appareils pour l'onglet appareils |
@@ -35,6 +37,6 @@ Rien : c'est un client terminal. Aucun port, aucune commande destinée aux autre
 
 ## Évolutions prévues
 
-- Les services TTS et STT auront chacun une sonde HTTP propre une fois leurs ports définis (le câblage est prêt dans `services.ts` : remplacer la sonde « toujours hors ligne »).
+- Relier le voyant STT à une sonde du service de transcription.
 - Le microphone du widget prompt s'activera quand la sonde STT passera en ligne.
 - Le visualiseur TTS consommera l'amplitude audio réelle à la place de la simulation.
